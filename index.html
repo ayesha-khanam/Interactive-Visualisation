@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Population Census Visualization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="loader" id="loader">
+    <div class="loader-orbit">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+    <p>Preparing census layers</p>
+  </div>
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">C</div>
+      <div>
+        <strong>CensusLab</strong>
+        <span>Population intelligence</span>
+      </div>
+    </div>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#trends">Population Trends</a>
+      <a href="#demographics">Demographics</a>
+      <a href="#regions">Regions</a>
+      <a href="#insights">Insights</a>
+    </nav>
+    <div class="sidebar-card">
+      <span>Comparison</span>
+      <strong id="comparisonLabel">India vs United States</strong>
+      <p>Use the region selectors to compare population structure and growth.</p>
+    </div>
+  </aside>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="search-wrap">
+        <span aria-hidden="true">⌕</span>
+        <input id="globalSearch" type="search" placeholder="Search region, year, insight">
+      </div>
+      <div class="topbar-controls">
+        <select id="countrySelect" aria-label="Select primary region"></select>
+        <select id="ageFilter" aria-label="Filter age group">
+          <option value="All">All ages</option>
+          <option value="0-14">0-14</option>
+          <option value="15-24">15-24</option>
+          <option value="25-54">25-54</option>
+          <option value="55-64">55-64</option>
+          <option value="65+">65+</option>
+        </select>
+        <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+          <span class="sun">☀</span>
+          <span class="moon">●</span>
+        </button>
+        <div class="profile" aria-label="Profile">AK</div>
+      </div>
+    </header>
+
+    <main class="dashboard">
+      <section id="overview" class="hero-panel">
+        <div class="hero-copy">
+          <span class="eyebrow">Live mock census model</span>
+          <h1>Population patterns, mapped and compared in motion.</h1>
+          <p>Explore regional growth, age distribution, gender balance, and urbanization across a sample global census dataset.</p>
+        </div>
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Total Population</span>
+            <strong id="totalPopulationCounter">0</strong>
+            <small id="totalPopulationMeta">Selected region</small>
+          </article>
+          <article class="metric-card">
+            <span>Growth Rate</span>
+            <strong id="growthCounter">0%</strong>
+            <small>Latest census year</small>
+          </article>
+          <article class="metric-card">
+            <span>Urban Share</span>
+            <strong id="urbanCounter">0%</strong>
+            <small>Urban vs rural split</small>
+          </article>
+        </div>
+      </section>
+
+      <section class="control-panel">
+        <div class="control">
+          <label for="yearRange">Year</label>
+          <input id="yearRange" type="range" min="2000" max="2025" value="2025" step="5">
+          <output id="yearOutput">2025</output>
+        </div>
+        <div class="segmented" role="group" aria-label="Gender filter">
+          <button class="active" data-gender="Total">Total</button>
+          <button data-gender="Male">Male</button>
+          <button data-gender="Female">Female</button>
+        </div>
+        <div class="control compare-controls">
+          <label for="compareSelect">Compare with</label>
+          <select id="compareSelect"></select>
+        </div>
+        <button class="download-btn" id="downloadBtn">Download CSV</button>
+      </section>
+
+      <section id="trends" class="chart-grid">
+        <article class="glass-panel wide">
+          <div class="panel-head">
+            <div>
+              <span>Trend</span>
+              <h2>Population Growth</h2>
+            </div>
+            <button class="view-toggle" id="trendViewToggle">Area view</button>
+          </div>
+          <canvas id="lineChart"></canvas>
+        </article>
+
+        <article class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <span>Regions</span>
+              <h2>Population Rank</h2>
+            </div>
+          </div>
+          <canvas id="barChart"></canvas>
+        </article>
+
+        <article id="demographics" class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <span>Demographics</span>
+              <h2>Age Groups</h2>
+            </div>
+          </div>
+          <canvas id="doughnutChart"></canvas>
+        </article>
+
+        <article class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <span>Gender</span>
+              <h2>Male vs Female</h2>
+            </div>
+          </div>
+          <canvas id="stackedChart"></canvas>
+        </article>
+
+        <article class="glass-panel">
+          <div class="panel-head">
+            <div>
+              <span>Settlement</span>
+              <h2>Urban vs Rural</h2>
+            </div>
+          </div>
+          <canvas id="areaChart"></canvas>
+        </article>
+      </section>
+
+      <section id="regions" class="map-data-grid">
+        <article class="glass-panel map-panel">
+          <div class="panel-head">
+            <div>
+              <span>Interactive Map</span>
+              <h2>Regional Census Surface</h2>
+            </div>
+          </div>
+          <div class="map-wrap">
+            <svg id="worldMap" viewBox="0 0 840 430" role="img" aria-label="Simplified world population map">
+              <path class="region" data-region="United States" d="M92 132 L206 106 L281 139 L268 205 L170 226 L82 190 Z"></path>
+              <path class="region" data-region="Brazil" d="M278 256 L348 245 L394 298 L364 382 L294 353 L254 296 Z"></path>
+              <path class="region" data-region="Nigeria" d="M418 223 L484 219 L514 268 L470 305 L412 283 Z"></path>
+              <path class="region" data-region="Germany" d="M438 129 L489 117 L521 153 L493 190 L442 177 Z"></path>
+              <path class="region" data-region="India" d="M583 188 L652 205 L674 272 L618 327 L558 280 Z"></path>
+              <path class="region" data-region="China" d="M626 120 L760 136 L792 205 L716 256 L626 215 Z"></path>
+              <path class="region" data-region="Australia" d="M676 311 L787 302 L812 362 L735 390 L660 357 Z"></path>
+            </svg>
+            <div class="map-tooltip" id="mapTooltip"></div>
+          </div>
+        </article>
+
+        <article id="insights" class="glass-panel insights-panel">
+          <div class="panel-head">
+            <div>
+              <span>Signals</span>
+              <h2>Insights</h2>
+            </div>
+          </div>
+          <div id="insightsList" class="insights-list"></div>
+        </article>
+      </section>
+
+      <section class="glass-panel table-panel">
+        <div class="panel-head">
+          <div>
+            <span>Records</span>
+            <h2>Census Data Table</h2>
+          </div>
+          <div class="table-search">
+            <input id="tableSearch" type="search" placeholder="Search table">
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="region">Region</th>
+                <th data-sort="year">Year</th>
+                <th data-sort="total">Total Population</th>
+                <th data-sort="male">Male</th>
+                <th data-sort="female">Female</th>
+                <th data-sort="growth">Growth Rate</th>
+              </tr>
+            </thead>
+            <tbody id="dataTable"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="prevPage">Previous</button>
+          <span id="pageInfo">Page 1</span>
+          <button id="nextPage">Next</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
